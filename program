@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PM Internship</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+ 
+  
+  <script type="module" src="./firebase.js"></script>
+  
+  <style>
+    /* Basic modal styling */
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+    .modal-content { background: #fff; padding: 20px; border-radius: 8px; }
+  </style>
+  <style>
+    body { font-family: 'Roboto', sans-serif; }
+
+    /* Floating animation for hero shapes */
+    @keyframes float-slow {
+      0%,100% { transform: translateY(0) translateX(0);}
+      50% { transform: translateY(-20px) translateX(15px);}
+    }
+    .animate-float-slow {
+      animation: float-slow 2s ease-in-out infinite;
+    }
+
+    /* Marquee animation */
+    .marquee {
+  overflow: hidden;
+  width: 100%;
+  position: relative;
+}
+
+.marquee-content {
+  display: flex;
+  width: max-content; /* important */
+  gap: 2rem;
+  animation: marquee 20s linear infinite;
+}
+
+.marquee-content img {
+  height: 6rem;
+}
+
+/* Scroll animation */
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+
+  </style>
+  <style>
+    body { font-family: 'Roboto', sans-serif; }
+
+    /* Modal styling */
+    .modal-bg { display: none; position: fixed; inset:0; background: rgba(0,0,0,0.5); z-index:50; justify-content: center; align-items: center; padding: 1rem; overflow-y: auto; }
+    .modal-content { background: white; border-radius: 1rem; padding: 2rem; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); position: relative; display: flex; flex-direction: column; }
+    .modal-close { position: absolute; top: 1rem; right: 1rem; font-size: 1.5rem; cursor: pointer; color: gray; }
+
+    /* Headings */
+    .modal-content h2 { font-size: 1.75rem; font-weight: 700; margin-bottom: 1.5rem; text-align: center; color: #4f46e5; }
+
+    /* Steps */
+    .step { display: none; }
+    .step.active { display: block; }
+    .progress-container { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 1.5rem; font-weight: 600; }
+    .progress-container span { display: flex; align-items: center; }
+    .progress-container span.active { color: #4f46e5; }
+    .progress-container span.inactive { color: #aaa; }
+    .progress-container span::after { content: '→'; margin: 0 0.5rem; font-weight: bold; }
+    .progress-container span:last-child::after { content: ''; }
+
+    /* Input icon container */
+    .input-icon { position: relative; margin-bottom: 1.25rem; }
+    .input-icon input { padding-left: 3rem; padding-top: 0.85rem; padding-bottom: 0.85rem; }
+    .input-icon span { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: gray; }
+
+    /* Buttons spacing */
+    .modal-content button { margin-top: 0.75rem; }
+
+    /* Notes below login */
+    .login-note { font-size: 0.85rem; color: gray; margin-top: 1.25rem; line-height: 1.5; }
+    
+     /* OTP Buttons */
+  .otp-btn {
+    flex: 1;
+    padding: 12px 20px;
+    background: #4f46e5; /* Indigo */
+    color: white;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .otp-btn:hover {
+    background: #4338ca;
+  }
+  .otp-btn.verify {
+    background: #10b981; /* Green */
+  }
+  .otp-btn.verify:hover {
+    background: #059669;
+  }
+
+  /* Custom popup */
+  .otp-popup {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    background: #4f46e5;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: 500;
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease-in-out;
+  }
+  .otp-popup.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .otp-popup.success {
+    background: #10b981;
+  }
+  .otp-popup.error {
+    background: #ef4444;
+  }
+  /* Password not match */
+  @keyframes shake {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+  100% { transform: translateX(0); }
+}
+
+.shake {
+  animation: shake 0.5s;
+  border: 2px solid red; /* optional: highlight error */
+  background-color: #ffe6e6;
+}
+/* chatbot */
+body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      background-color: #f0f2f5;
+      height: 100vh;
+      width: 100vw;
+    }
+    .chatbot-container {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 350px;
+      height: 500px;
+      background-color: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 9999; /* keep always on top */
+    }
+    .chatbot-container.show {
+      display: flex;
+    }
+    .chat-window {
+      flex-grow: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: thin;
+      scrollbar-color: #888 #f1f1f1;
+    }
+    .chat-window::-webkit-scrollbar {
+      width: 8px;
+    }
+    .chat-window::-webkit-scrollbar-thumb {
+      background-color: #888;
+      border-radius: 4px;
+    }
+    .message.bot {
+      background-color: #e2eafc;
+      color: #1f2937;
+      align-self: flex-start;
+      border-radius: 20px 20px 20px 5px;
+      margin-bottom: 8px;
+    }
+    .message.user {
+      background-color: #2563eb;
+      color: #fff;
+      align-self: flex-end;
+      border-radius: 20px 20px 5px 20px;
+      margin-bottom: 8px;
+    }
+  
+  </style>
+</head>
+<body class="bg-slate-50">
+<!-- Chatbot Floating Button -->
+<!-- Chatbot Box -->
+<div class="chatbot-container" id="chatbot-container">
+  <!-- Header -->
+  <div class="bg-blue-600 text-white p-4 flex justify-between items-center rounded-t-2xl">
+    <span class="text-lg font-semibold">PMIS Chatbot</span>
+    <button id="chatbot-close-btn" class="text-white hover:text-gray-200">
+      ✖
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div id="chat-window" class="chat-window">
+    <div class="message bot p-3 max-w-[80%]">
+      👋 Welcome to PMIS Chatbot. Type 'hi' or click on a topic to get started.
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="p-3 border-t flex items-center space-x-2 bg-white rounded-b-2xl">
+    <input id="user-input" type="text" placeholder="Type 'hi' to get started"
+      class="flex-1 p-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <button id="send-btn"
+      class="bg-blue-600 text-white p-3 rounded-full hover:bg-blue-700 transition">
+      ➤
+    </button>
+  </div>
+</div>
+
+<!-- Floating Toggle Button -->
+<button id="chatbot-toggle-btn"
+  class="fixed bottom-6 right-6 w-14 h-14 flex items-center justify-center rounded-full shadow-lg 
+         bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500
+         text-white text-2xl hover:scale-110 transition-transform duration-300 z-[9999]">
+  💬
+</button>
+
+<!-- Navbar -->
+<nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md shadow-md z-50 px-8 py-4 flex justify-between items-center">
+  <div class="text-2xl font-bold text-indigo-700">PM Internship</div>
+  <ul class="flex items-center gap-6">
+    <li>
+      <a href="#contact" class="text-gray-700 hover:text-indigo-600 font-medium">Contact</a>
+    </li>
+    <li>
+      <a href="./learning.html" class="text-gray-700 hover:text-indigo-600 font-medium">Learning</a>
+    </li>
+    <li>
+      <button onclick="openModal('login')" 
+              class="px-4 py-2 rounded-full border-2 border-indigo-700 text-indigo-700 hover:bg-indigo-700 hover:text-white transition">
+        Login
+      </button>
+    </li>
+    <li>
+      <button onclick="openModal('signup')" 
+              class="px-5 py-2 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold shadow-lg hover:scale-105 transition">
+        Sign Up
+      </button>
+    </li>
+  </ul>
+</nav>
+
+<!-- Signup Modal (moved OUTSIDE navbar) -->
+<div id="loginModal" class="modal-bg ">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal('login')">&times;</span>
+    <h2>Login using Mobile</h2>
+    <div class="space-y-4">
+      <div class="input-icon">
+        <span>👤</span>
+        <input type="text" placeholder="Enter Username / Mobile" class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+      </div>
+      <div class="input-icon">
+        <span>🔒</span>
+        <input type="password" placeholder="Password" class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+      </div>
+      <button class="w-full py-4 rounded-xl bg-indigo-600 text-white font-semibold shadow-md hover:scale-105 transition">Login</button>
+     
+    </div>
+  </div>
+</div>
+
+<!-- Signup Modal -->
+<div id="signupModal" class="modal-bg">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal('signup')">&times;</span>
+    <h2>Sign Up</h2>
+
+    <!-- Step Arrows -->
+    <div class="progress-container">
+      <span id="arrow1" class="active">1</span>
+      <span id="arrow2" class="inactive">2</span>
+      <span id="arrow3" class="inactive">3</span>
+    </div>
+
+    <!-- Step 1: Mobile & OTP -->
+    <div class="step active" id="step1">
+      <div class="input-icon mt-2">
+        <div id="recaptcha-container"></div>
+        <span>📱</span>
+        <input id="phoneNumber" type="text" maxlength="13" placeholder="+91XXXXXXXXXX" 
+               oninput="this.value=this.value.replace(/(?!^\+)[^0-9]/g,'');" 
+               class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+      </div>
+      <div class="input-icon mt-3">
+        <span>🔑</span>
+        <input id="otpCode" type="text" placeholder="Enter OTP" class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+      </div>
+      
+      <!-- OTP Buttons -->
+      <div class="flex gap-4 mt-4">
+        <button id="sendBtn"  class="otp-btn">Send OTP</button>
+        <button id="verifyBtn"  class="otp-btn verify">Verify OTP</button>
+        
+      </div>
+
+      <!-- Custom Popup -->
+      <div id="otp-popup" class="otp-popup hidden"></div>
+
+      <p class="text-gray-600 text-sm mt-4 mb-4">I confirm that the provided mobile number is unique.</p>
+      <button id="nextAfterOtp" disabled 
+    class="w-full py-4 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition opacity-50">
+    Next →
+</button>
+    </div>
+    <div class="step" id="step2">
+      <input id="fullName" type="text" placeholder="Full Name" class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none mb-4">
+      <input id="email" type="email" placeholder="Email: xyz@gmail.com" class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none mb-4">
+      <div class="flex justify-between mt-2">
+        <button onclick="prevStep(2)" class="px-6 py-3 rounded-xl bg-gray-300 text-gray-700 hover:bg-gray-400">← Back</button>
+        <button onclick="nextStep(2)" class="px-6 py-3 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Security -->
+    <div class="step" id="step3">
+      <input id="password" type="password" placeholder="Create Password" class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none mb-4">
+      <input id="confirmPassword"  type="password" placeholder="Confirm Password" class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none mb-4">
+      <div class="flex justify-between mt-2">
+        <button onclick="prevStep(3)" class="px-6 py-3 rounded-xl bg-gray-300 text-gray-700 hover:bg-gray-400">← Back</button>
+        <button id="finishBtn" class="px-6 py-3 rounded-xl bg-green-600 text-white hover:bg-green-700">Finish ✔</button>
+        <!-- Signup Completion Popup -->
+        <div id="signup-popup" class="otp-popup hidden">🎉 Signup Complete!</div>
+
+      </div>
+    </div>
+
+    
+    </div>
+    
+  </div>
+</div>
+
+
+        
+
+
+
+<!-- Hero -->
+<section class="h-screen relative flex flex-col justify-center items-start px-12 bg-gradient-to-br from-indigo-700 via-purple-700 to-indigo-900 overflow-hidden">
+  <div class="absolute -top-20 -left-20 w-96 h-96 bg-purple-400 opacity-30 rounded-full blur-3xl animate-float-slow"></div>
+  <div class="absolute -bottom-32 right-10 w-80 h-80 bg-indigo-400 opacity-25 rounded-full blur-2xl animate-float-slow"></div>
+  <div class="absolute top-1/2 left-1/2 w-72 h-72 bg-pink-500 opacity-20 rounded-full blur-2xl animate-float-slow"></div>
+
+  <h1 class="text-5xl md:text-7xl font-extrabold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-400 via-indigo-200 to-white shadow-lg">
+    Find Your Perfect Internship
+  </h1>
+  <p class="text-lg md:text-xl max-w-3xl mb-8 text-white/90 shadow-sm">
+    AI-powered matchmaking for students and companies. Get matched to internships that suit your skills and interests.
+  </p>
+
+  <div class="flex gap-6">
+    <a href="./ai.html">
+    <button 
+              class="px-8 py-3 rounded-full bg-white/20 border border-white/40 backdrop-blur-md text-white font-semibold shadow-lg hover:bg-white hover:text-indigo-700 hover:scale-110 transition-all duration-500">
+              🚀 Get Started
+    </button>
+  </a>
+    <a href="#features"
+       class="px-8 py-3 rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white font-semibold shadow-lg hover:scale-110 hover:brightness-110 transition-all duration-500">
+       Learn More
+    </a>
+  </div>
+</section>
+<!-- Marquee -->
+<section class="py-10" style="background-color:#f9fafb;">
+  <div class="overflow-hidden marquee">
+    <div class="marquee-content">
+      <!-- Add 22+ logos -->
+      <img src="https://imgs.search.brave.com/IM2djTUyXU0ObjDyObhsAJSEaag5nUfIUqnhukvMTUY/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9sb2dv/d2lrLmNvbS9jb250/ZW50L3VwbG9hZHMv/aW1hZ2VzL3NiaS1s/aWZlLWluc3VyYW5j/ZS1jb21wYW55LWxp/bWl0ZWQ5NzUyLmxv/Z293aWsuY29tLndl/YnA" class="h-24 mx-8" alt="Tata Steel">
+      <img src="https://imgs.search.brave.com/3fRpBZkkMfZZyjVQ4RsT6ewKUujwOxEj39MK50aiOMo/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9icmFu/ZGVwcy5jb20vbG9n/by1kb3dubG9hZC9K/L0ppbmRhbC1TdGVl/bC1hbmQtUG93ZXIt/bG9nby12ZWN0b3It/MDEuc3Zn" class="h-24 mx-8" alt="Infosys">
+      <img src="https://imgs.search.brave.com/CkJQN595bsqbXkhney56l_zbFmsuuX4Kk9wjsg978h8/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9icmFu/ZGxvZ29zLm5ldC93/cC1jb250ZW50L3Vw/bG9hZHMvMjAyMi8w/NC9oY2xfdGVjaG5v/bG9naWVzLWxvZ28t/YnJhbmRsb2dvcy5u/ZXRfLTUxMng1MTIu/cG5n" class="h-24 mx-8" alt="Wipro">
+      <img src="https://imgs.search.brave.com/DzXq4JRCaYooG8pSv1sDMN5-VqADHuyzBjdTlEjsQTE/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMuc2Vla2xvZ28u/Y29tL2xvZ28tcG5n/LzM4LzIvYmFsa3Jp/c2huYS1pbmR1c3Ry/aWVzLWJrdC10aXJl/cy1sb2dvLXBuZ19z/ZWVrbG9nby0zODcw/NDYucG5n" class="h-24 mx-8" alt="ITC">
+      <img src="https://imgs.search.brave.com/84j6EKuoLpmgONkhKwLdIiIY49yJQGdChPMxUHgoeHw/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMuc2Vla2xvZ28u/Y29tL2xvZ28tcG5n/LzM4LzIvYnJpdGFu/bmlhLWluZHVzdHJp/ZXMtbG9nby1wbmdf/c2Vla2xvZ28tMzg2/OTcwLnBuZw" class="h-24 mx-8" alt="Mahindra">
+      <img src="https://imgs.search.brave.com/5td2GrWi7RRiL8pVudWtN8YTE1oI5X3W_z0xfLYKq64/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9jZG4u/cHJvZC53ZWJzaXRl/LWZpbGVzLmNvbS82/NWNhZmVhZTBkNjJk/OWU0MTYzZDE1NDUv/NjdlMTY1MzIyZTE5/ZmQ1YTZkYTUxOTU2/X0FEXzRuWGN4YWxw/RHg3eGlIOVlUOFB4/QTZfMkZjWXBJc0pr/NTJpWm8wMlB0bGkx/ZzhyMHBOYmtSU0Vp/NzVFcWNPUTNKRndN/Wk9lbUlydWVNMmo3/dG8yS01WVGpZSTJ3/dzZzbzgya3RHcnpF/cF8xem5kYVdocHNC/YTEzYkxld3ZYdWVf/VWE5RnFzVk9DRXcu/YXZpZg" class="h-24 mx-8" alt="L&T">
+      <img src="https://imgs.search.brave.com/Wm2oK-mYfnaG4I4b8npKpHViqxXy1NT7qij5GiW1dZY/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly8xMDAw/bWFyY2FzLm5ldC93/cC1jb250ZW50L3Vw/bG9hZHMvMjAyMC8w/My9Mb2dvLUFDQy01/MDB4MzEzLnBuZw" class="h-24 mx-8" alt="Capgemini">
+      <img src="https://imgs.search.brave.com/l8a9xmLDYSMA_9J7bwuXkLw_a4PWlEgfhGhZL_wHxRA/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/bG9nb3NoYXBlLmNv/bS93cC1jb250ZW50/L3VwbG9hZHMvMjAy/NS8wMi9DaXBsYV92/ZWN0b3JfbG9nby5w/bmc" class="h-24 mx-8" alt="UltraTech">
+      <img src="http://imgs.search.brave.com/fubXe0L_Sf2tw7UAzD9ZR0xj4JryhHZR-ZNfL7o60uQ/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWct/Y2RuLnB1YmxpdmUu/b25saW5lL2ZpdC1p/bi8xMjgweDk2MC9m/aWx0ZXJzOmZvcm1h/dCh3ZWJwKS9hZmFx/cy9tZWRpYS9wb3N0/X2F0dGFjaG1lbnRz/L2M0MjNiMTY1Nzlm/NDUxY2Y2ZjdiM2Ew/YjZkOGEzZWJiOGE2/MmJiM2I5MTI0YzIz/ZjBhYmVmNTJlZjhm/YzVjYmQuanBn" class="h-24 mx-8" alt="IndusInd">
+      <img src="https://imgs.search.brave.com/7rlTivOD8JcM_OuHsz_Bg4opxqM2e-Q6CumyDAJhO_o/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9sb2dv/cy13b3JsZC5uZXQv/d3AtY29udGVudC91/cGxvYWRzLzIwMjAv/MDkvSUJNLUxvZ28t/NzAweDM5NC5wbmc" class="h-24 mx-8" alt="Maruti Suzuki">
+      <img src="https://imgs.search.brave.com/zJj5CzufzREJvSfbxpXtVsqRsQttuxFtVcyVUO9G9q4/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9mcmVl/bG9nb3BuZy5jb20v/aW1hZ2VzL2FsbF9p/bWcvMTY4NTQ2ODMz/M29sZC1hc2lhbi1w/YWludHMtbG9nby5w/bmc" class="h-24 mx-8" alt="Vedanta">
+      <img src="https://imgs.search.brave.com/XmPTBMxFiIxwSqb2F2O02uZMwZrcOEG46hQLAwAMpOE/rs:fit:0:180:1:0/g:ce/aHR0cHM6Ly9uaW1i/dXNoYXJib3IuY29t/L3dwLWNvbnRlbnQv/dXBsb2Fkcy8yMDIw/LzAyL2FtYnVqYS1j/ZW1lbnQtbG9nby1w/bmctNC5wbmc" class="h-24 mx-8" alt="BHEL">
+      <img src="https://imgs.search.brave.com/NVdJSIszZKdIrgfM2tufusw-UIecVihpvhxv_DC55Uw/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly8xMDAw/bG9nb3MubmV0L3dw/LWNvbnRlbnQvdXBs/b2Fkcy8yMDIxLzA0/L0hlcm8tbG9nby01/MDB4MjgxLnBuZw" class="h-24 mx-8" alt="Bharat Petroleum">
+      <img src="https://imgs.search.brave.com/yhZnHDHLTx5M7BryqraPdPkX0d-MasS8ZU3a3oeeHfo/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9icmFu/ZGxvZ28ub3JnL3dw/LWNvbnRlbnQvdXBs/b2Fkcy8yMDI1LzA1/L0FjY2VudHVyZS1M/b2dvLTIwMjAucG5n" class="h-24 mx-8" alt="Mahindra">
+      <img src="https://imgs.search.brave.com/kw43pNoIi-ds63ULL7RZ5Tcwq8BlUE-Gy5xBixg7-NI/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/bG9nb3NoYXBlLmNv/bS93cC1jb250ZW50/L3VwbG9hZHMvMjAy/NC8wOC9rb3Rhay1t/YWhpbmRyYS1iYW5r/LWxvZ28tdmVjdG9y/X2xvZ29zaGFwZS5w/bmc" class="h-24 mx-8" alt="Bajaj Auto">
+      <img src="http://imgs.search.brave.com/j5eODw06fjGhcvrPYabfwDQ2E0MxLxqBQ-C62vU3THo/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly8xMDAw/bG9nb3MubmV0L3dw/LWNvbnRlbnQvdXBs/b2Fkcy8yMDIwLzA2/L0JhamFqLUxvZ28t/NTAweDI4MS5wbmc" class="h-24 mx-8" alt="Kotak Mahindra">
+      <!-- Repeat logos to make seamless loop -->
+      <img src="https://imgs.search.brave.com/UscEkKUEUN3MMViEmhxUr87N7LfvqMPjxxv777QzVZs/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/bG9nby53aW5lL2Ev/bG9nby9CaGFyYXRf/UGV0cm9sZXVtL0Jo/YXJhdF9QZXRyb2xl/dW0tTG9nby53aW5l/LnN2Zw" class="h-24 mx-8" alt="Tata Steel">
+      <img src="https://imgs.search.brave.com/U97gmB1RwU5Axc_XXf44hY_a8bSjo6_n1ftAdAyNK28/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/cG5nbWFydC5jb20v/ZmlsZXMvMTcvTWFy/dXRpLVN1enVraS1M/b2dvLVBORy1IRC5w/bmc" class="h-24 mx-8" alt="Infosys">
+      <img src="https://imgs.search.brave.com/ADoxCLu2ft9Nz1skqmyLr5HzmZuD5bfmmV-zqGvA2uQ/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/bG9nby53aW5lL2Ev/bG9nby9UZWNoX01h/aGluZHJhL1RlY2hf/TWFoaW5kcmEtTG9n/by53aW5lLnN2Zw" class="h-24 mx-8" alt="Wipro">
+      <img src="https://imgs.search.brave.com/KT6Mg_CMJPYWJ7WwtluFoTimxS633s6s3izELqOQlnQ/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMuc2Vla2xvZ28u/Y29tL2xvZ28tcG5n/LzI0LzIvamluZGFs/LXN0ZWVsLWxvZ28t/cG5nX3NlZWtsb2dv/LTI0Nzg4OS5wbmc" class="h-24 mx-8" alt="ITC">
+      <img src="https://imgs.search.brave.com/Mx1hzMQQ6AocB3fOXgPEXrG-wX40viFPvNY1rGRbvT8/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMuc2Vla2xvZ28u/Y29tL2xvZ28tcG5n/LzMwLzIvaWNpY2kt/YmFuay1sb2dvLXBu/Z19zZWVrbG9nby0z/MDQyMTQucG5n" class="h-24 mx-8" alt="ITC">
+      <img src="https://imgs.search.brave.com/CkJQN595bsqbXkhney56l_zbFmsuuX4Kk9wjsg978h8/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9icmFu/ZGxvZ29zLm5ldC93/cC1jb250ZW50L3Vw/bG9hZHMvMjAyMi8w/NC9oY2xfdGVjaG5v/bG9naWVzLWxvZ28t/YnJhbmRsb2dvcy5u/ZXRfLTUxMng1MTIu/cG5n" class="h-24 mx-8" alt="ITC">
+      <img src="https://imgs.search.brave.com/uTTIzjmqSO4eN174MmshCc19FT4xph93fLz0kqU1ZL8/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9icmFu/ZGxvZ29zLm5ldC93/cC1jb250ZW50L3Vw/bG9hZHMvMjAyMi8w/MS9pbmRpYW5fb2ls/LWxvZ29fYnJhbmRs/b2dvcy5uZXRfaXZs/eTctMzAweDM2NS5w/bmc" class="h-24 mx-8" alt="ITC">
+      <img src="https://imgs.search.brave.com/zJj5CzufzREJvSfbxpXtVsqRsQttuxFtVcyVUO9G9q4/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9mcmVl/bG9nb3BuZy5jb20v/aW1hZ2VzL2FsbF9p/bWcvMTY4NTQ2ODMz/M29sZC1hc2lhbi1w/YWludHMtbG9nby5w/bmc" class="h-24 mx-8" alt="Vedanta">
+      <img src="https://imgs.search.brave.com/XmPTBMxFiIxwSqb2F2O02uZMwZrcOEG46hQLAwAMpOE/rs:fit:0:180:1:0/g:ce/aHR0cHM6Ly9uaW1i/dXNoYXJib3IuY29t/L3dwLWNvbnRlbnQv/dXBsb2Fkcy8yMDIw/LzAyL2FtYnVqYS1j/ZW1lbnQtbG9nby1w/bmctNC5wbmc" class="h-24 mx-8" alt="BHEL">
+      <img src="https://imgs.search.brave.com/NVdJSIszZKdIrgfM2tufusw-UIecVihpvhxv_DC55Uw/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly8xMDAw/bG9nb3MubmV0L3dw/LWNvbnRlbnQvdXBs/b2Fkcy8yMDIxLzA0/L0hlcm8tbG9nby01/MDB4MjgxLnBuZw" class="h-24 mx-8" alt="Bharat Petroleum">
+      <img src="https://imgs.search.brave.com/yhZnHDHLTx5M7BryqraPdPkX0d-MasS8ZU3a3oeeHfo/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9icmFu/ZGxvZ28ub3JnL3dw/LWNvbnRlbnQvdXBs/b2Fkcy8yMDI1LzA1/L0FjY2VudHVyZS1M/b2dvLTIwMjAucG5n" class="h-24 mx-8" alt="Mahindra">
+      <img src="https://imgs.search.brave.com/kw43pNoIi-ds63ULL7RZ5Tcwq8BlUE-Gy5xBixg7-NI/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/bG9nb3NoYXBlLmNv/bS93cC1jb250ZW50/L3VwbG9hZHMvMjAy/NC8wOC9rb3Rhay1t/YWhpbmRyYS1iYW5r/LWxvZ28tdmVjdG9y/X2xvZ29zaGFwZS5w/bmc" class="h-24 mx-8" alt="Bajaj Auto">
+      <img src="http://imgs.search.brave.com/j5eODw06fjGhcvrPYabfwDQ2E0MxLxqBQ-C62vU3THo/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly8xMDAw/bG9nb3MubmV0L3dw/LWNvbnRlbnQvdXBs/b2Fkcy8yMDIwLzA2/L0JhamFqLUxvZ28t/NTAweDI4MS5wbmc" class="h-24 mx-8" alt="Kotak Mahindra">
+    </div>
+  </div>
+</section>
+<!-- Eligibility & Core Benefits Section -->
+<section id="features" class="py-20 px-6 bg-slate-100">
+  <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-14">
+
+    <!-- Eligibility -->
+    <div class="bg-white rounded-3xl shadow-xl p-10">
+      <h2 class="text-3xl text-black mb-4">Are you <span class="text-indigo-700 font-bold">Eligible?</span></h2>
+      <div class="grid sm:grid-cols-2 gap-6 mt-6">
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-indigo-200 hover:shadow-2xl hover:-translate-y-2 transform transition duration-500 text-center">
+          <img src="https://www.shutterstock.com/image-vector/18-sign-warning-symbol-isolated-260nw-1331438258.jpg" class="mx-auto h-20 mb-4" alt="Age">
+          <h3 class="font-semibold text-indigo-700 mb-2 text-lg">Age Limit</h3>
+          <p class="text-gray-600 text-sm">18–25 years old</p>
+        </div>
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-purple-200 hover:shadow-2xl hover:-translate-y-2 transform transition duration-500 text-center">
+          <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" class="mx-auto h-28 mb-4" alt="Education">
+          <h3 class="font-semibold text-purple-700 mb-2 text-lg">Education</h3>
+          <p class="text-gray-600 text-sm">Not Enrolled Full Time</p>
+        </div>
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-indigo-200 hover:shadow-2xl hover:-translate-y-2 transform transition duration-500 text-center">
+          <img src="https://cdn-icons-png.flaticon.com/512/9167/9167014.png" class="mx-auto h-28 mb-4" alt="Job">
+          <h3 class="font-semibold text-indigo-700 mb-2 text-lg">Job Status</h3>
+          <p class="text-gray-600 text-sm">Must be unemployed</p>
+        </div>
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-purple-200 hover:shadow-2xl hover:-translate-y-2 transform transition duration-500 text-center">
+          <img src="https://cdn-icons-png.flaticon.com/512/3135/3135896.png" class="mx-auto h-28 mb-4" alt="Income">
+          <h3 class="font-semibold text-purple-700 mb-2 text-lg">Family Income</h3>
+          <p class="text-gray-600 text-sm">Below ₹2.5 lakh/year</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Core Benefits -->
+    <div class="bg-white rounded-3xl shadow-xl p-10">
+      <h2 class="text-3xl text-black mb-4">Core Benefits for <span class="text-indigo-700 font-bold">PM Internship Scheme</span></h2>
+      <div class="grid sm:grid-cols-2 gap-6 mt-6">
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-indigo-200 hover:shadow-2xl hover:-translate-y-2 transform transition duration-500 text-center">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbd0Y92vYPEI7mgjZPA7MnKM5YukE9KLrvQg&s" class="mx-auto h-20 mb-4" alt="Industry">
+          <h3 class="font-semibold text-indigo-700 mb-2 text-lg">Industry Exposure</h3>
+          <p class="text-gray-600 text-sm">12 months real-life experience in India's top companies</p>
+        </div>
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-purple-200 hover:shadow-2xl hover:-translate-y-2 transform transition duration-500 text-center">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTLfU5TOm8IInSWbscyTHZEm2chu4kJPfEug&s" class="mx-auto h-20 mb-4" alt="Stipend">
+          <h3 class="font-semibold text-purple-700 mb-2 text-lg">Monthly Stipend</h3>
+          <p class="text-gray-600 text-sm">₹4500 Govt. + ₹500 Industry</p>
+        </div>
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-indigo-200 hover:shadow-2xl hover:-translate-y-2 transform transition duration-500 text-center">
+          <img src="https://cdn3d.iconscout.com/3d/premium/thumb/rupee-coin-stack-3d-icon-png-download-4898896.png" class="mx-auto h-20  mb-4" alt="Grant">
+          <h3 class="font-semibold text-indigo-700 mb-2 text-lg">Grant Support</h3>
+          <p class="text-gray-600 text-sm">One-time Grant of ₹6000 for incidentals</p>
+        </div>
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-purple-200 hover:shadow-2xl hover:-translate-y-2 transform transition duration-500 text-center">
+          <img src="https://cdn-icons-png.flaticon.com/512/3135/3135819.png" class="mx-auto h-20 mb-4" alt="Skill">
+          <h3 class="font-semibold text-purple-700 mb-2 text-lg">Skill Development</h3>
+          <p class="text-gray-600 text-sm">Work-ready training included</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+
+
+<!-- Contact -->
+<section id="contact" class="py-20 px-6 bg-gradient-to-br from-indigo-50 to-purple-50">
+  <h2 class="text-4xl font-bold text-center text-black mb-14">Get in Touch</h2>
+  <div class="max-w-5xl mx-auto grid md:grid-cols-3 gap-10">
+    <a href="mailto:internship.support@example.com" 
+       class="group p-8 bg-white rounded-2xl shadow-xl transition transform duration-500 hover:-translate-y-2 hover:bg-indigo-600 hover:text-white text-center border border-gray-200">
+      <div class="text-indigo-600 text-4xl mb-4 group-hover:text-white transition">📧</div>
+      <h3 class="text-lg font-semibold mb-2 group-hover:text-white">Email Us</h3>
+      <p class="text-gray-600 group-hover:text-gray-100">internship.support@example.com</p>
+    </a>
+    <a href="tel:+919876543210" 
+       class="group p-8 bg-white rounded-2xl shadow-xl transition transform duration-500 hover:-translate-y-2 hover:bg-indigo-600 hover:text-white text-center border border-gray-200">
+      <div class="text-indigo-600 text-4xl mb-4 group-hover:text-white transition">📞</div>
+      <h3 class="text-lg font-semibold mb-2 group-hover:text-white">Call Us</h3>
+      <p class="text-gray-600 group-hover:text-gray-100">+91 98765 43210</p>
+    </a>
+    <div class="group p-8 bg-white rounded-2xl shadow-xl transition transform duration-500 hover:-translate-y-2 hover:bg-indigo-600 hover:text-white text-center cursor-default border border-gray-200">
+      <div class="text-indigo-600 text-4xl mb-4 group-hover:text-white transition">📍</div>
+      <h3 class="text-lg font-semibold mb-2 group-hover:text-white">Our Office</h3>
+      <p class="text-gray-600 group-hover:text-gray-100">New Delhi, India</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-indigo-900 text-gray-300 py-8">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between px-6 gap-6">
+    <p class="text-sm">©️ 2025 PM Internship. All Rights Reserved.</p>
+  </div>
+</footer>
+</body>
+<script type="module">
+  document.addEventListener('DOMContentLoaded', () => {
+    
+
+
+
+    // --- Modal Handling ---
+    window.openModal = function(type) {
+  const modal = type === 'login' ? document.getElementById('loginModal') : document.getElementById('signupModal');
+  if (!modal) return;
+
+  modal.style.display = 'flex';
+
+  if (type === 'signup') {
+    // Reset steps
+    modal.querySelectorAll(".step").forEach(step => {
+      step.classList.remove('active');
+      step.classList.add('hidden');
+    });
+    modal.querySelector("#step1").classList.add('active');
+    modal.querySelector("#step1").classList.remove('hidden');
+
+    // Reset arrows
+    modal.querySelectorAll(".progress-container span").forEach(span => {
+      span.classList.remove("active");
+      span.classList.add("inactive");
+    });
+    modal.querySelector("#arrow1").classList.add("active");
+
+    
+    // Clear input fields
+  ["phoneNumber", "otpCode", "fullName", "email", "password", "confirmPassword"].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.value = "";
+  });
+
+
+    // Reset OTP next button
+    const nextBtn = document.getElementById("nextAfterOtp");
+    if(nextBtn){
+      nextBtn.disabled = true;
+      nextBtn.classList.add("opacity-50");
+    }
+
+    // Hide popups
+    const otpPopup = document.getElementById("otp-popup");
+    if(otpPopup) otpPopup.classList.remove("show", "success");
+
+    const signupPopup = document.getElementById("signup-popup");
+    if(signupPopup) signupPopup.style.display = "none";
+  }
+};
+
+    window.closeModal = function(type) {
+      const modal = type === 'login' ? document.getElementById('loginModal') : document.getElementById('signupModal');
+      if(modal) modal.style.display = 'none';
+    };
+  
+    // --- Step Navigation ---
+    window.nextStep = function(current) {
+      const step = document.getElementById(`step${current}`);
+      const nextStep = document.getElementById(`step${current + 1}`);
+      const currentArrow = document.getElementById(`arrow${current}`);
+      const nextArrow = document.getElementById(`arrow${current + 1}`);
+  
+      if(step && nextStep){
+        step.classList.remove('active');
+        step.classList.add('hidden');
+        nextStep.classList.add('active');
+        nextStep.classList.remove('hidden');
+      }
+  
+      if(currentArrow) currentArrow.classList.remove('active'), currentArrow.classList.add('inactive');
+      if(nextArrow) nextArrow.classList.remove('inactive'), nextArrow.classList.add('active');
+    };
+  
+    window.prevStep = function(current) {
+      const step = document.getElementById(`step${current}`);
+      const prevStep = document.getElementById(`step${current - 1}`);
+      const currentArrow = document.getElementById(`arrow${current}`);
+      const prevArrow = document.getElementById(`arrow${current - 1}`);
+  
+      if(step && prevStep){
+        step.classList.remove('active');
+        step.classList.add('hidden');
+        prevStep.classList.add('active');
+        prevStep.classList.remove('hidden');
+      }
+  
+      if(currentArrow) currentArrow.classList.remove('active'), currentArrow.classList.add('inactive');
+      if(prevArrow) prevArrow.classList.remove('inactive'), prevArrow.classList.add('active');
+    };
+  
+   
+// --- Password Verification with Animated Popup ---
+const finishBtn = document.getElementById("finishBtn");
+const signupPopup = document.getElementById("signup-popup");
+
+if(finishBtn) {
+  finishBtn.addEventListener("click", () => {
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if(!password || !confirmPassword){
+      alert("⚠️ Please fill in both password fields.");
+      return;
+    }
+    if(password !== confirmPassword){
+  const pwdField = document.getElementById("password");
+  const confirmPwdField = document.getElementById("confirmPassword");
+
+  // Add shake class
+  pwdField.classList.add("shake");
+  confirmPwdField.classList.add("shake");
+
+  // Remove shake class after animation completes
+  setTimeout(() => {
+    pwdField.classList.remove("shake");
+    confirmPwdField.classList.remove("shake");
+  }, 500);
+
+  return; // stop finish process
+}
+
+    // Set text and show popup
+    if(signupPopup){
+      signupPopup.innerText = "🎉 Signup Complete!";
+      signupPopup.style.opacity = 0;          // start hidden
+      signupPopup.style.display = "block";    // make it visible
+
+      // Animate fade-in
+      let opacity = 0;
+      const fadeIn = setInterval(() => {
+        if(opacity >= 1){
+          clearInterval(fadeIn);
+
+          // After 2s, fade out and close modal
+          // After fade-out animation completes
+setTimeout(() => {
+  let fadeOutOpacity = 1;
+  const fadeOut = setInterval(() => {
+    if(fadeOutOpacity <= 0){
+      clearInterval(fadeOut);
+      signupPopup.style.display = "none";
+      closeModal('signup');  // close modal
+
+      // ⬇️ NEW LINE: Redirect to ai.html
+      window.location.href = "ai.html"; 
+    }
+    signupPopup.style.opacity = fadeOutOpacity;
+    fadeOutOpacity -= 0.05;
+  }, 20);
+}, 200);
+
+
+        }
+        signupPopup.style.opacity = opacity;
+        opacity += 0.05;
+      }, 20);
+    }
+  });
+}
+
+    // --- OTP Simulation ---
+    const sendBtn = document.getElementById("sendBtn");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const nextAfterOtp = document.getElementById("nextAfterOtp");
+    const popup = document.getElementById("otp-popup");
+
+    if (sendBtn) {
+      sendBtn.addEventListener("click", () => {
+        const phone = document.getElementById("phoneNumber").value.trim();
+        if (!phone) {
+          alert("⚠️ Enter your phone number");
+          return;
+        }
+        // Ensure popup exists before using it
+        if (popup) {
+          popup.innerText = "✅ OTP sent!";
+          popup.classList.add("show");
+          setTimeout(() => popup.classList.remove("show"), 2000);
+        }
+      });
+    }
+
+    if (verifyBtn) {
+      verifyBtn.addEventListener("click", () => {
+        const otp = document.getElementById("otpCode").value.trim();
+        if (!otp) {
+          alert("⚠️ Enter OTP");
+          return;
+        }
+        // Ensure nextAfterOtp and popup exist before using them
+        if (nextAfterOtp) {
+          nextAfterOtp.disabled = false;
+          nextAfterOtp.classList.remove('opacity-50');
+        }
+        if (popup) {
+          popup.innerText = "✅ OTP verified!";
+          popup.classList.add("show", "success");
+          setTimeout(() => popup.classList.remove("show", "success"), 2000);
+        }
+      });
+    }
+  });
+</script>
+<script>
+  const chatWindow = document.getElementById('chat-window');
+  const userInput = document.getElementById('user-input');
+  const sendBtn = document.getElementById('send-btn');
+  const chatbotContainer = document.getElementById('chatbot-container');
+  const toggleBtn = document.getElementById('chatbot-toggle-btn');
+  const closeBtn = document.getElementById('chatbot-close-btn');
+
+  const knowledgeBase = {
+    "hi": {
+      text: "OPTIONS",
+      options: [
+        {
+          text: "GENERAL INFORMATION",
+          subOptions: [
+            { q: "What is the Prime Minister Internship Scheme (PMIS)?", a: "PMIS is a government initiative that provides valuable internship opportunities." },
+            { q: "What is an internship? Why should I do one?", a: "An internship is a short-term work experience that helps you gain practical skills and knowledge." },
+            { q: "What kind of internships are available through PMIS?", a: "PMIS offers internships in technology, finance, marketing, and more." },
+            { q: "Will I get financial assistance?", a: "Yes, all interns receive a stipend during the program." },
+            { q: "What is the duration of the internship?", a: "Typically three months, but may vary." },
+            { q: "Will I get a job after my internship?", a: "Not guaranteed, but many interns are offered jobs." },
+            { q: "What is an Aadhaar seeded bank account?", a: "It's a bank account linked with your Aadhaar, required for subsidies and DBT." }
+          ]
+        },
+        {
+          text: "REGISTRATION & PROFILE ISSUES",
+          subOptions: [
+            { q: "I can't log in to my account.", a: "Please check your credentials or use 'Forgot Password'." },
+            { q: "My registration is pending.", a: "Verification may take up to 48 hours." },
+            { q: "I made a mistake in my profile details.", a: "You can edit details from 'My Profile' after login." },
+            { q: "I am unable to upload my documents.", a: "Ensure correct format (PDF/JPEG) and file size." }
+          ]
+        }
+      ]
+    }
+  };
+
+  function addMessage(text, sender) {
+    const messageDiv = document.createElement('div');
+    messageDiv.textContent = text;
+    messageDiv.classList.add('message', sender, 'p-3', 'max-w-[80%]');
+    chatWindow.appendChild(messageDiv);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  function displayOptions(options, isTopLevel = false) {
+    const optionsContainer = document.createElement('div');
+    optionsContainer.classList.add('flex', 'flex-col', 'space-y-2', 'my-2');
+    options.forEach(option => {
+      const button = document.createElement('button');
+      button.textContent = isTopLevel ? option.text : `Q. ${option.q}`;
+      button.classList.add('bg-gray-200', 'text-gray-800', 'py-2', 'px-3', 'rounded-lg', 'text-left', 'hover:bg-gray-300');
+      button.addEventListener('click', () => {
+        handleUserMessage(isTopLevel ? option.text : option.q, true);
+      });
+      optionsContainer.appendChild(button);
+    });
+    chatWindow.appendChild(optionsContainer);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  function handleUserMessage(message, isButtonClick = false) {
+    if (!isButtonClick) addMessage(message, 'user');
+    const lowerMsg = message.toLowerCase().trim();
+
+    if (lowerMsg === 'hi') {
+      addMessage("OPTIONS", 'bot');
+      displayOptions(knowledgeBase.hi.options, true);
+    } else {
+      let found = false;
+      for (const option of knowledgeBase.hi.options) {
+        if (option.text.toLowerCase() === lowerMsg) {
+          addMessage(option.text, 'bot');
+          displayOptions(option.subOptions);
+          found = true;
+          break;
+        }
+        for (const sub of option.subOptions) {
+          if (sub.q.toLowerCase() === lowerMsg) {
+            addMessage(sub.a, 'bot');
+            found = true;
+            break;
+          }
+        }
+        if (found) break;
+      }
+      if (!found) {
+        addMessage("❌ Sorry, I don't understand that. Type 'hi' to start again.", 'bot');
+      }
+    }
+    userInput.value = '';
+  }
+
+  sendBtn.addEventListener('click', () => {
+    if (userInput.value.trim()) handleUserMessage(userInput.value.trim());
+  });
+  userInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && userInput.value.trim()) handleUserMessage(userInput.value.trim());
+  });
+
+  toggleBtn.addEventListener('click', () => {
+    chatbotContainer.classList.add('show');
+    toggleBtn.classList.add('hidden');
+  });
+  closeBtn.addEventListener('click', () => {
+    chatbotContainer.classList.remove('show');
+    toggleBtn.classList.remove('hidden');
+  });
+</script>
+ 
+
+</html>
